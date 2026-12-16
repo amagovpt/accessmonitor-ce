@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "AccessMonitor Extension",
   "description": "Accessibility Evaluation using AccessMonitor",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "background": {
     "service_worker": "background.js"
   },
