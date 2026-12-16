@@ -15,12 +15,15 @@ describe('downloadAuditReport', () => {
 
   it('grava o AuditReport em JSON, sem conversão, com hash válido', async () => {
     const report = makeAuditReport();
+    report.metadata.url = 'https://www.google.com:8080/pagina?x=1';
+    // Local noon: the same day in any time zone
+    report.metadata.evaluatedAt = new Date(2026, 0, 5, 12).toISOString();
 
     await downloadAuditReport(report);
 
     expect(saveAs).toHaveBeenCalledTimes(1);
     const [blob, filename] = vi.mocked(saveAs).mock.calls[0] as [Blob, string];
-    expect(filename).toBe('eval_mymonitor.json');
+    expect(filename).toBe('export_google.com_05-01-2026.json');
     expect(blob.type).toBe('application/json');
     const saved = JSON.parse(await blob.text()) as SignedAuditReport;
     const { hash, ...content } = saved;

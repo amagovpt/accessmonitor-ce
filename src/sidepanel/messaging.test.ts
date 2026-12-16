@@ -78,3 +78,16 @@ describe('sendToActiveTab', () => {
     expect(chromeMock.scripting.executeScript).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('sendToActiveTab fora de websites', () => {
+  it.each([undefined, 'chrome://extensions', 'file:///tmp/a.html'])(
+    'rejeita sem enviar nem injetar quando a aba é %s',
+    async (url) => {
+      chromeMock.tabs.query.mockResolvedValue([{ id: 7, url }]);
+
+      await expect(sendToActiveTab('getHTML')).rejects.toThrow('not a website');
+      expect(chromeMock.tabs.sendMessage).not.toHaveBeenCalled();
+      expect(chromeMock.scripting.executeScript).not.toHaveBeenCalled();
+    },
+  );
+});
