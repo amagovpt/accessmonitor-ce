@@ -1,6 +1,7 @@
 import type { MessageAction, PayloadOf, ResponseOf } from '../shared/messages';
 import type { AuditReport, EvaluationInput } from '../shared/types';
 import type { ProcessedReport } from '../shared/types';
+import { isWebsiteUrl } from '../shared/url';
 
 type SendArgs<A extends MessageAction> =
   PayloadOf<A> extends undefined ? [] : [message: PayloadOf<A>];
@@ -51,6 +52,9 @@ export async function sendToActiveTab<A extends MessageAction>(
   const tab = await getActiveTab();
   if (tab.id === undefined) {
     throw new Error('Active tab has no id');
+  }
+  if (!isWebsiteUrl(tab.url)) {
+    throw new Error('The active tab is not a website (only http/https pages)');
   }
 
   const tabId = tab.id;

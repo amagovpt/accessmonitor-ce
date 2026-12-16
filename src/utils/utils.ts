@@ -129,11 +129,22 @@ export function downloadCSV(
   saveAs(blob, 'eval.csv');
 }
 
+/** `export_<site>_<dd-mm-yyyy>.json`, with the day of the evaluation */
+function reportFileName({ url, evaluatedAt }: AuditReport['metadata']): string {
+  // The domain alone: no protocol, "www." or port
+  const site = new URL(url).hostname.replace(/^www\./, '');
+  const date = new Date(evaluatedAt);
+  const day = String(date.getDate()).padStart(2, '0');
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+
+  return `export_${site}_${day}-${month}-${date.getFullYear()}.json`;
+}
+
 /** Downloads the AuditReport as produced by the content script, including the integrity `hash`, for importing into MyMonitor */
 export async function downloadAuditReport(report: AuditReport): Promise<void> {
   const signed = await signReport(report);
   const blob = new Blob([JSON.stringify(signed)], {
     type: 'application/json',
   });
-  saveAs(blob, 'eval_mymonitor.json');
+  saveAs(blob, reportFileName(report.metadata));
 }
